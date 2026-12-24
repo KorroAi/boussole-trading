@@ -1,5 +1,5 @@
 // Vérifie le marché et ouvre un ticket GitHub (donc un e-mail) quand Éclair donne un achat. Même règle que l'app.
-const { EC, atr24, panics } = require('./ecl.js'), { achat, marche } = require('./listes.json'), H = 36e5, HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com'];
+const { EC, ecSize, atr24, panics } = require('./ecl.js'), { achat, marche } = require('./listes.json'), H = 36e5, HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com'];
 const num = (x, n) => x.toLocaleString('fr-FR', { minimumFractionDigits: n, maximumFractionDigits: n }), usd = x => num(x, x >= 1000 ? 0 : x >= 1 ? 2 : Math.min(9, 2 - Math.floor(Math.log10(x)))) + ' $', pc = x => (x > 0 ? '+' : '−') + num(Math.abs(x) * 100, 1) + ' %', heure = t => new Date(t).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 async function bougies(s, n) { let err; for (const h of HOSTS) for (let k = 0; k < 2; k++) try { const r = await fetch(`${h}/api/v3/klines?symbol=${s}USDT&interval=1h&limit=${n}`, { signal: AbortSignal.timeout(15e3) }); if (r.status === 400) return []; if (!r.ok) throw Error(`${s} ${r.status}`); return await r.json(); } catch (e) { err = e; } throw err; }
 async function analyse(now = Date.now(), lire = bougies) {
@@ -12,8 +12,9 @@ async function analyse(now = Date.now(), lire = bougies) {
 }
 const cle = r => `${r.s}-${r.t / H}`;
 function ticket(L, m, qui) {
-  const [rk, lev] = EC.lv.n;
-  return { title: `Éclair : acheter ${L.map(r => r.s).join(', ')}`, body: [`@${qui} Panique : le marché a perdu ${num(-m * 100, 0)} % en 24 h.`, '', ...L.flatMap(r => [`### Acheter ${r.s}`, `- **Entrée** : ${usd(r.p)}, avant ${heure(r.t + 2 * H)}`, `- **TP** : ${usd(r.tp)} (${pc(r.tp / r.p - 1)})`, `- **SL** : ${usd(r.sl)} (${pc(r.sl / r.p - 1)})`, `- **Sortie au plus tard** : ${heure(r.t + EC.mx * H)}`, `- **Taille en Normal ×${lev}** : ${num(Math.min(lev, rk / (1 - r.sl / r.p)) * 100, 0)} % du capital, marge isolée`, `<!-- ${cle(r)} -->`, '']), 'Heure de Paris. Vérifie que le call est toujours là dans l\'app avant d\'acheter : https://korroai.github.io/boussole-trading/', '', 'Environ un trade sur quatre perd. Ce message ne garantit rien.'].join('\n') };
+  let libre = 1 - EC.part; // part gardée en euros par l'app
+  L = L.map(r => { const z = ecSize(1 - r.sl / r.p, 1, libre, EC.lv.n); if (z) libre -= z.m; return { ...r, z }; });
+  return { title: `Éclair : acheter ${L.map(r => r.s).join(', ')}`, body: [`@${qui} Panique : le marché a perdu ${num(-m * 100, 0)} % en 24 h.`, '', ...L.flatMap(r => [`### Acheter ${r.s}`, `- **Entrée** : ${usd(r.p)}, avant ${heure(r.t + 2 * H)}`, `- **TP** : ${usd(r.tp)} (${pc(r.tp / r.p - 1)})`, `- **SL** : ${usd(r.sl)} (${pc(r.sl / r.p - 1)})`, `- **Sortie au plus tard** : ${heure(r.t + EC.mx * H)}`, r.z ? `- **Taille en Normal** : ${num(r.z.v * 100, 0)} % du capital, levier ×${r.z.lx}, marge isolée` : '- **Taille** : plus assez d\'euros libres, à ne pas prendre', `<!-- ${cle(r)} -->`, '']), 'Heure de Paris. Vérifie que le call est toujours là dans l\'app avant d\'acheter : https://korroai.github.io/boussole-trading/', '', 'Environ un trade sur cinq perd, et il perd plus gros qu\'un gagnant ne rapporte. Ce message ne garantit rien.'].join('\n') };
 }
 async function gh(path, body) { const r = await fetch(`${process.env.GITHUB_API_URL}/repos/${process.env.GITHUB_REPOSITORY}/${path}`, { method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${process.env.GH_TOKEN}`, accept: 'application/vnd.github+json' }, body: body && JSON.stringify(body) }); if (!r.ok) throw Error(`GitHub ${r.status} ${path}`); return r.json(); }
 async function main() {

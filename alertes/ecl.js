@@ -1,5 +1,7 @@
 // Éclair : achat des paniques. Même code au test et dans l'app. Bougies de 1 h closes.
-const EC = { x: .2, mk: -.1, sl: 3, tp: 2, mx: 24, cost: .0015, max: 6, lv: { p: [.02, 1], n: [.04, 2], f: [.06, 3] } };
+const EC = { x: .2, mk: -.1, sl: 5, tp: 2, mx: 24, cost: .0015, max: 6, part: .6, lv: { p: [.04, 1], n: [.05, 2], f: [.08, 3] } };
+// Taille d'un trade : risque fixe jusqu'au SL, levier limité pour que la liquidation reste derrière le SL, marge prise dans les euros libres.
+const ecSize = (q, total, free, [risk, lev]) => { const lx = Math.max(1, Math.min(lev, Math.floor(1 / (q + .06)))), v = Math.min(total * risk / q, Math.max(0, free) * lx); return v < total * .03 ? null : { v, lx, m: v / lx }; };
 // b = {t,o,h,l,c,atr}, med(t) = variation médiane du marché sur 24 h à la clôture de la bougie t
 function atr24(b) { const n = b.c.length, a = new Float64Array(n); let A = b.h[0] - b.l[0]; for (let i = 0; i < n; i++) { const p = i ? b.c[i - 1] : b.o[0]; A += (Math.max(b.h[i], p) - Math.min(b.l[i], p) - A) / 24; a[i] = A; } return a; }
 function panics(s, b, med, from, ok = () => true) {
@@ -14,4 +16,4 @@ function panics(s, b, med, from, ok = () => true) {
   return T;
 }
 const ecNet = r => r.x / r.e - 1 - 2 * EC.cost;
-if (typeof module !== 'undefined') module.exports = { EC, atr24, panics, ecNet };
+if (typeof module !== 'undefined') module.exports = { EC, ecSize, atr24, panics, ecNet };
