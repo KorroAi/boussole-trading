@@ -1,7 +1,7 @@
-name: Alertes Éclair
+name: Alertes
 on:
   schedule:
-    - cron: '4,24,44 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
