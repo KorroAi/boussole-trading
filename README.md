@@ -8,3 +8,7 @@ Application web qui dit chaque jour quoi acheter ou vendre, en crypto et en or, 
 Le portefeuille saisi reste dans le navigateur, rien n'est envoyé.
 
 Les résultats affichés viennent d'un test sur les prix passés. Ils ne garantissent rien et ne sont pas un conseil en investissement.
+
+## Alertes
+
+Le robot `alertes/robot.js` vérifie le marché environ trois fois par heure et ouvre un ticket quand Éclair donne un achat. GitHub envoie alors un e-mail. Seuls les tickets ouverts par `github-actions` sont de vraies alertes.

@@ -1,0 +1,22 @@
+name: Alertes Éclair
+on:
+  schedule:
+    - cron: '4,24,44 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['alertes/**', '.github/workflows/alertes.yml']
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: alertes
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node alertes/robot.js
+        env:
+          GH_TOKEN: ${{ github.token }}
