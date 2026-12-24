@@ -12,3 +12,7 @@ Les résultats affichés viennent d'un test sur les prix passés. Ils ne garanti
 ## Alertes
 
 Le robot `alertes/robot.js` vérifie le marché environ trois fois par heure et ouvre un ticket quand Éclair donne un achat. GitHub envoie alors un e-mail. Seuls les tickets ouverts par `github-actions` sont de vraies alertes.
+
+## Crédits
+
+Scène 3D : [three.js](https://threejs.org) (licence MIT, © three.js authors). Typographies : Gasoek One et Familjen Grotesk (licence SIL OFL 1.1).

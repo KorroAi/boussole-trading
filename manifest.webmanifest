@@ -1,1 +1,23 @@
-{"name":"Boussole trading","short_name":"Boussole","lang":"fr","start_url":"./","scope":"./","display":"standalone","background_color":"#bfe3ee","theme_color":"#bfe3ee","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "name": "Boussole trading",
+  "short_name": "Boussole",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffc800",
+  "theme_color": "#ffc800",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
