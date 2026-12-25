@@ -1,5 +1,5 @@
 // Moteur court terme : même code dans l'app, dans le test et dans le robot. Bougies de 1 h closes.
-const CT = { sl: 3, tp: 9, mx: 48, rk: .7, cost: .0008, fin: .00005, maxD: 8, maxE: 6, maxP: 14, maxR: 6, plein: .9, min: 3, p: { rk: 1.3, mk: -2, n: 8, sl: 3, tp: 3, mx: 24, cost: .00125, fin: .0001 }, r: { v: 5, sl: 5, tp: 5, mx: 48, cost: .001, fin: .00005 }, lv: { p: [.00125, .03, 1, .0075, .0075], n: [.0025, .05, 2, .015, .015], f: [.004, .08, 3, .0225, .0225] } };
+const CT = { sl: 3, tp: 9, mx: 48, rk: .7, cost: .0008, fin: .00005, maxD: 8, maxE: 16, maxP: 14, maxR: 6, plein: .9, min: 3, p: { rk: 1.3, mk: -2, n: 8, sl: 3, tp: 3, mx: 24, cost: .00125, fin: .0001 }, r: { v: 5, sl: 5, tp: 5, mx: 48, cost: .001, fin: .00005 }, lv: { p: [.00125, .018, 1, .0075, .0075], n: [.0025, .03, 2, .015, .015], f: [.004, .045, 3, .0225, .0225] } };
 const lisse = (x, a) => { const o = new Float64Array(x.length); let p = x[0]; for (let i = 0; i < x.length; i++) o[i] = p = i ? p + a * (x[i] - p) : x[0]; return o; };
 const glisse = (x, n, m) => { const o = new Float64Array(x.length).fill(NaN), q = []; for (let i = 0; i < x.length; i++) { while (q.length && m * x[q.at(-1)] <= m * x[i]) q.pop(); q.push(i); if (q[0] <= i - n) q.shift(); if (i >= n - 1) o[i] = x[q[0]]; } return o; };
 // médiane glissante par liste triée

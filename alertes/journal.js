@@ -9,15 +9,15 @@ function jferme(c, R, now) {
     if (c.x) { c.t1 = t + H; return; } }
 }
 // b = bougies closes, F = {crypto: prix d'ouverture de l'heure en cours}, lire(chemin) = JSON de Binance
-async function jnote(J0, b, F, { du, ok20, ok50, bas, med, G, lire, now }) {
+async function jnote(J0, b, F, { du, ok20, ok30, ok50, bas, med, G, lire, now }) {
   const H = 36e5, J = structuredClone(J0), fin = b.BTC.t.at(-1) + H; if (fin <= J.h) return J;
   J.A ??= []; for (const c of [...J.C, ...J.A]) if (!c.x) jferme(c, await lire(`klines?symbol=${encodeURIComponent(c.s + 'USDT')}&interval=1h&startTime=${c.t}&limit=60`), now);
   if (fin - J.h > JMAX * H) { J.trous.push([J.h, fin - JMAX * H]); J.h = fin - JMAX * H; }
   const dep = (k, s) => { const c = J.C.findLast(c => c.k === k && c.s === s); return !c ? J.h : c.x ? Math.max(J.h, c.t1 - H) : Infinity; }, T = [], K = Object.keys(b);
-  for (const s of K) { const x = b[s]; if (G.has(s)) { x.atr ??= atr24(x); T.push(...panics(s, x, med, dep('e', s), t => ok20(t, s)).map(r => ({ ...r, k: 'e' }))); if (x.c.length >= 780) T.push(...derive(s, x, dep('d', s), t => ok20(t, s))); } if (x.c.length >= 400) T.push(...ressac(s, x, bas, dep('r', s), ok50)); }
+  for (const s of K) { const x = b[s]; x.atr ??= atr24(x); T.push(...panics(s, x, med, dep('e', s), t => ok30(t, s)).map(r => ({ ...r, k: 'e' }))); if (G.has(s) && x.c.length >= 780) T.push(...derive(s, x, dep('d', s), t => ok20(t, s))); if (x.c.length >= 400) T.push(...ressac(s, x, bas, dep('r', s), ok50)); }
   T.push(...pieges(b, K.filter(s => G.has(s)), s => dep('p', s), ok20).T);
   const RG = { e: 0, p: 1, r: 2, d: 3 }, f = x => +x.toPrecision(8), g = x => +x.toPrecision(3), rang = r => du(r.t - H).indexOf(r.s);
-  for (const r of T.sort((x, y) => x.t - y.t || RG[x.k] - RG[y.k] || rang(x) - rang(y))) {
+  for (const r of T.sort((x, y) => x.t - y.t || RG[x.k] - RG[y.k] || (x.k === 'e' ? x.d - y.d : 0) || rang(x) - rang(y))) {
     if (r.t === fin && F[r.s]) { const q = F[r.s] - r.e; r.e += q; r.sl += q; r.tp += q; }
     if (r.k === 'd' && r.w === '48 h' && r.t1 === fin && F[r.s]) r.x = F[r.s];
     J.C.push({ k: r.k, s: r.s, t: r.t, e: f(r.e), sl: f(r.sl), tp: f(r.tp), n: now, ...(r.k === 'd' ? { sig: r.sig, rk: g(r.rk) } : r.k === 'p' ? { y: f(r.y), nb: r.nb } : r.k === 'r' ? { vx: g(r.vx), up: g(r.up) } : { mm: g(r.m), d: g(r.d) }), ...(r.x ? { x: f(r.x), w: r.w, t1: r.t1 } : {}) });
