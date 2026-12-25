@@ -26,7 +26,7 @@ async function main() {
   const envoyer = t => gh('issues', { ...t, assignees: [qui] });
   try {
     let J0; try { J0 = JSON.parse(fs.readFileSync(FJ, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw e; J0 = jneuf(); }
-    const A = await analyse(Date.now(), binance, J0), J = A.J, etat = j => JSON.stringify(j.C) + j.trous.length; if (etat(J) !== etat(J0) || J.h - J0.h >= 12 * H || !fs.existsSync(FJ)) fs.writeFileSync(FJ, JSON.stringify(J, null, 1) + '\n');
+    const A = await analyse(Date.now(), binance, J0), J = A.J, etat = j => JSON.stringify([j.C, j.A]) + j.trous.length; if (etat(J) !== etat(J0) || J.h - J0.h >= 12 * H || !fs.existsSync(FJ)) fs.writeFileSync(FJ, JSON.stringify(J, null, 1) + '\n');
     console.log(`Historique : ${J.C.length} calls, ${J.C.filter(c => c.x).length} fermés, compte Normal ×${jbilan(J.C, 'n').x.toFixed(4)}.`); const N = A.calls.filter(r => !deja.some(i => (i.body || '').includes(`<!-- ${cle(r)} -->`)));
     console.log(`Marché ${pc(A.marche)} sur 24 h, ${A.lues} cryptos lues, ${A.calls.length} call(s), ${N.length} nouveau(x).`);
     if (N.length) await envoyer(ticket(N, A.marche, qui));

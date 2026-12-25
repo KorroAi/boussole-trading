@@ -20,6 +20,10 @@ Les résultats affichés viennent d'un test sur les prix passés. Ils ne garanti
 
 Le robot `alertes/robot.js` vérifie le marché deux fois par heure et ouvre un ticket quand une des quatre règles donne un call. GitHub envoie alors un e-mail. Seuls les tickets ouverts par `github-actions` sont de vraies alertes.
 
+## Avis permanent
+
+Sans call, l'app donne quand même un avis long ou short sur les 20 plus grandes cryptos, avec TP (6 ATR), SL (3 ATR), durée (48 h) et raisons (`alertes/avis.js`). C'est un modèle linéaire réglé sur 2024-2025. Jugé sur 2026, frais compris : +0,15 % par trade pour l'avis le plus net toutes les 6 heures, −0,15 % en moyenne sur les 20 cryptos. Réglé sur 2024 seul, il perd en 2025 (−0,40 %). Ce n'est donc pas un avantage prouvé. Les avis sont notés à part dans l'historique (`A`).
+
 ## Historique réel
 
 `historique.json` contient tous les calls depuis le 25 décembre 2026 : entrée, TP, SL, heure où ils ont été notés, prix et raison de fermeture. Le robot l'écrit et l'app le lit. Un call noté n'est plus modifié, sauf pour le fermer. Une heure manquée est rattrapée au passage suivant (9 jours au plus). L'historique des commits garde les dates. C'est un compte fictif, les prix sont ceux de Binance.
