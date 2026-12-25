@@ -60,16 +60,15 @@ Ces trois mois sont exceptionnels : depuis 2021, près de neuf périodes de troi
 
 Un deuxième compte, séparé du premier, avec des mises 8 fois plus grosses qu'en Normal et un levier ×2 au maximum (`CT.lv.x`). Il est fait pour une petite somme qu'on accepte de perdre en entier. Mêmes calls, même historique.
 
-Test à l'aveugle, trois passages par jour, frais compris, avant impôt, départs entre juillet 2021 et décembre 2025 :
+Test à l'aveugle, calls pris à l'heure (0, 8 et 16 h UTC), frais compris, avant impôt, départs entre juillet 2021 et décembre 2025 :
 
 | Sur un an | Gain médian | Double à un moment | Perd la moitié à un moment |
 | --- | --- | --- | --- |
-| La stratégie marche comme dans le test | +120 % | 72 % | 3 % |
-| Une heure plus tard à chaque passage | +51 % | 49 % | 10 % |
-| Avantage réduit de moitié | −30 % | 20 % | 42 % |
-| Aucun avantage | −77 % | 3 % | 92 % |
+| La stratégie marche comme dans le test | +71 % | 60 % | 5 % |
+| Avantage réduit de moitié | −53 % | 6 % | 69 % |
+| Aucun avantage | −86 % | 0 % | 97 % |
 
-Compte médian parmi dix, ouvert le 1er janvier : +127 % en 2022, +101 % en 2023, +257 % en 2024, +109 % en 2025, +29 % en 2026 (au 23 décembre, après une chute de 44 %). Avec des erreurs courantes, il reste +30 % par an. En 2026, plus d'un départ sur deux perdait encore après 3 mois. Avec les réglages d'aujourd'hui et sans jamais dormir, le test est tombé de 80 % en mai 2022.
+Compte médian parmi dix, ouvert le 1er janvier : +102 % en 2022, +53 % en 2023, +169 % en 2024, +57 % en 2025, +64 % en 2026 (au 23 décembre, après une chute de 54 %). Selon les horaires de passage testés, 2026 va de +31 % à +115 % : cet écart est surtout du hasard. La première version affichait +120 % par an, mesurés à des horaires qui tombaient bien. Avec les réglages d'aujourd'hui et sans jamais dormir, le test est tombé de 80 % en mai 2022.
 
 ## Mises
 
