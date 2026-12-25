@@ -1,7 +1,89 @@
 {
  "debut": 1798167600000,
- "h": 1798167600000,
- "maj": 1798167600000,
+ "h": 1798174800000,
+ "maj": 1798177365876,
  "trous": [],
- "C": []
+ "C": [],
+ "A": [
+  {
+   "k": "a",
+   "s": "FF",
+   "t": 1798171200000,
+   "e": 0.04186,
+   "sd": -1,
+   "sl": 0.043867486,
+   "tp": 0.035837543,
+   "z": 0.397,
+   "g": [
+    [
+     "btc",
+     -0.137
+    ],
+    [
+     "marche",
+     0.0372
+    ],
+    [
+     "agit",
+     1.06
+    ]
+   ],
+   "mx": 72,
+   "n": 1798177365876
+  }
+ ],
+ "L": {
+  "20812": [
+   "BTC",
+   "ETH",
+   "SOL",
+   "ZEC",
+   "XRP",
+   "BNB",
+   "NEAR",
+   "HYPE",
+   "PEPE",
+   "DOGE",
+   "ENA",
+   "STRK",
+   "TRX",
+   "UNI",
+   "SUI",
+   "LTC",
+   "ADA",
+   "LINK",
+   "EDEN",
+   "TAO",
+   "WLD",
+   "WLFI",
+   "INIT",
+   "TRUMP",
+   "ALGO",
+   "PUMP",
+   "AAVE",
+   "AVAX",
+   "MMT",
+   "XLM",
+   "HBAR",
+   "FET",
+   "ONDO",
+   "INJ",
+   "PORTAL",
+   "BCH",
+   "XPL",
+   "GRAM",
+   "ARB",
+   "ASTER",
+   "QNT",
+   "ZRO",
+   "FIL",
+   "AT",
+   "CKB",
+   "FF",
+   "HOME",
+   "MARSCOIN",
+   "MEME",
+   "DOT"
+  ]
+ }
 }
