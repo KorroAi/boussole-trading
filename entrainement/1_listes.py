@@ -22,7 +22,7 @@ for d in pd.date_range('2018-01-01','2023-12-31'):
     q=Q.loc[d].dropna();t=d.timestamp()*1000
     if d>=pd.Timestamp('2021-01-01'):q=q[[k for k in q.index if k in P and P[k][0]<=t-D and P[k][1]>=t]]
     L[str(d)[:10]]=q[q>0].sort_values(ascending=False).index[:50].tolist()
-json.dump(L,open('vivant0.json','w'));json.dump({k:v[2] for k,v in P.items()},open('ctr0.json','w'));u=sorted({c for v in L.values() for c in v});m={}
+json.dump(L,open('vivant0.json','w'));json.dump({k:v[2]+'USDT' for k,v in P.items()},open('ctr0.json','w'));u=sorted({c for v in L.values() for c in v});m={}
 for d,v in L.items():
     for c in v:m.setdefault(c,[d,d]);m[c][1]=d
 json.dump(m,open('besoin.json','w'))

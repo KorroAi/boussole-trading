@@ -1,6 +1,8 @@
 # Réentraîner le Sonar
 
-À refaire environ tous les 6 mois. Dans le test, un Sonar figé fin 2023 gagne encore sur chaque semestre jusqu'en décembre 2026, mais trois fois moins en 2026 que le même réentraîné tous les 6 mois (+34 % contre +104 %, Sonar seul, mise de 0,5 %).
+À refaire environ tous les 6 mois. Dans le test, un Sonar figé fin 2023 gagne encore sur chaque semestre jusqu'en décembre 2026, mais moins en 2026 que le même réentraîné tous les 6 mois : +0,6 % contre +1,0 % par trade, soit +34 % contre +104 % sur l'année (Sonar seul, mise de 0,5 %).
+
+À savoir : jusqu'au 25 décembre 2026, une erreur de nom de fichier faisait ignorer le financement d'avant 2024. Les modèles en service ont été appris ainsi. Réappris avec le financement complet, ils donnent le même résultat (0,18 fois la mise par trade, dans les deux cas). Les étapes 1 et 3 sont corrigées, et l'étape 3 s'arrête maintenant s'il manque des fichiers.
 
 Il faut Python (numpy, pandas, requests, lightgbm 4.7), Node 22 et environ 2 Go de disque. `DONNEES` est le dossier de travail.
 

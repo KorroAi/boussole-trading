@@ -4,8 +4,9 @@ const CT = {
   s: { pas: 8, n: 5, min: .45, sl: 4, tp: 12, mx: 72, max: 20, val: 8, veto: .1, cost: .001, fin: .00005 }, // Sonar : voir sonar.js
   p: { rk: 1.3, mk: -2, n: 8, sl: 3, tp: 3, mx: 24, cost: .00125, fin: .0001 },
   r: { v: 5, sl: 5, tp: 5, mx: 48, cost: .001, fin: .00005 },
-  // L = levier maximum, puis part du capital perdue quand le SL est touché
-  lv: { p: { L: 1, s: .0025, r: .0075, p: .0075, e: .018 }, n: { L: 2, s: .005, r: .015, p: .015, e: .03 }, f: { L: 3, s: .0075, r: .0225, p: .0225, e: .045 } }
+  // Mises, en part du capital perdue quand le SL est touché : s vente du Sonar, l achat du Sonar, call ajouté pour en avoir trois par jour (q), et avis, r Ressac, p Piège, e Éclair. L = levier maximum.
+  // max = perte si tous les SL sautent ensemble, pos = taille d'une position. Réduites le 25 décembre 2026, après sept contrôles indépendants : ce qui n'est pas prouvé seul a une demi-mise.
+  lv: Object.fromEntries([['p', 1, .5], ['n', 2, 1], ['f', 3, 1.5]].map(([k, L, x]) => [k, { L, s: .005 * x, l: .0025 * x, r: .0075 * x, p: .015 * x, e: .01 * x, max: .15 * x, pos: .5 * x }]))
 };
 const lisse = (x, a) => { const o = new Float64Array(x.length); let p = x[0]; for (let i = 0; i < x.length; i++) o[i] = p = i ? p + a * (x[i] - p) : x[0]; return o; };
 const glisse = (x, n, m) => { const o = new Float64Array(x.length).fill(NaN), q = []; for (let i = 0; i < x.length; i++) { while (q.length && m * x[q.at(-1)] <= m * x[i]) q.pop(); q.push(i); if (q[0] <= i - n) q.shift(); if (i >= n - 1) o[i] = x[q[0]]; } return o; };
@@ -56,8 +57,12 @@ function vivantes(D, jours, n = 50) { const L = {}; for (const j of jours) L[j] 
 // DUR : durée maximale en heures. Un trade garde la sienne (mx) si elle a changé depuis
 const DUR = { s: CT.s.mx, r: CT.r.mx, p: CT.p.mx, e: 48, a: 48, d: 48 }, duree = r => r.mx || DUR[r.k], FR = { s: [CT.s.cost, CT.s.fin], r: [CT.r.cost, CT.r.fin], p: [CT.p.cost, CT.p.fin], e: [.0015, .0001], a: [.001, .00005], d: [.0008, .00005] };
 const court = r => r.k === 'd' || r.k === 'r' || r.sd < 0, brut = r => court(r) ? 1 - r.x / r.e : r.x / r.e - 1, frais = r => 2 * FR[r.k][0] + (r.fi ?? FR[r.k][1] * (r.t1 - r.t) / 36e5 / 8), net = r => brut(r) - frais(r), risque = r => Math.abs(r.sl / r.e - 1);
-// Taille : perte fixée d'avance au SL, levier limité pour que la liquidation reste derrière le SL
-function taille(r, total, engage, lv) { const z = CT.lv[lv], q = risque(r), lx = Math.max(1, Math.min(z.L, Math.floor(1 / (q + .06)))), v = Math.min(total * (z[r.k] ?? z.s / 2) / q, Math.max(0, total * CT.plein - engage) * lx); return v < total * (r.k === 'a' || r.k === 's' ? .003 : .03) ? null : { v, lx, m: v / lx, perte: v * (q + frais({ ...r, t1: r.t + 24 * 36e5 })), gain: v * (Math.abs(r.tp / r.e - 1) - frais({ ...r, t1: r.t + 24 * 36e5 })) }; }
+// Taille : perte fixée d'avance au SL, levier limité pour que la liquidation reste derrière le SL. engage = marge déjà prise, ouvert = perte si tous les SL en cours sautent
+function taille(r, total, engage, lv, ouvert = 0) {
+  const z = CT.lv[lv], q = risque(r), lx = Math.max(1, Math.min(z.L, Math.floor(1 / (q + .06)))), mise = r.k === 's' && r.sd < 0 && !r.q ? z.s : r.k === 's' ? z.l : z[r.k] ?? z.l;
+  const v = Math.min(total * mise / q, total * z.pos, Math.max(0, total * CT.plein - engage) * lx, Math.max(0, total * z.max - ouvert) / q), f = frais({ ...r, t1: r.t + 24 * 36e5 });
+  return !(v > 0) || v < total * (r.k === 'a' || r.k === 's' ? .003 : .01) ? null : { v, lx, m: v / lx, perte: v * (q + f), gain: v * (Math.abs(r.tp / r.e - 1) - f) };
+}
 // Listes des 11 derniers jours. Toutes les cryptos sont lues, pour que le résultat soit le même partout et à toute heure. figees : listes déjà notées dans l'historique
 async function listes(lire, contrats, now = Date.now(), figees = {}) {
   const J = Math.floor(now / 864e5), C = new Set(contrats), q = (await lire('ticker/24hr?type=MINI')).filter(x => x.symbol.endsWith('USDT') && C.has(x.symbol.slice(0, -4))).map(x => x.symbol.slice(0, -4)), D = {}; if (q.length < 60) throw Error('liste incomplète');

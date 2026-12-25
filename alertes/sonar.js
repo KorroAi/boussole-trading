@@ -61,11 +61,18 @@ function sonar(C, B, dep = () => 0) {
     const b = B[c.s], i = b && sRang(b, c.t); if (i == null || c.t - H < dep(c.s) || (F[c.s] ??= 0) > c.t) continue;
     const { a } = b.k ??= calcul(b), { o, h, l, t } = b, n = o.length, r = sTrade(c.s, c.t, i + 1 < n ? o[i + 1] : b.c[i], a[i], c.d, c.g), v = r.sd < 0;
     for (let u = i + 1; u < n; u++) { if (v ? h[u] >= r.sl : l[u] <= r.sl) { r.x = v ? Math.max(o[u], r.sl) : Math.min(o[u], r.sl); r.w = 'SL'; } else if (v ? l[u] <= r.tp : h[u] >= r.tp) { r.x = r.tp; r.w = 'TP'; } else if (u - i >= CT.s.mx) { r.x = b.c[u]; r.w = '72 h'; } if (r.x) { r.t1 = t[u] + H; break; } }
-    F[c.s] = r.x ? r.t1 : Infinity; T.push(r);
+    F[c.s] = r.x ? r.t1 : Infinity; if (c.q) r.q = 1; T.push(r);
   }
+  return T;
+}
+// Un passage du Sonar. Au moins trois calls par jour (UTC) : un au premier passage, deux au deuxième, trois au dernier, toutes stratégies comprises.
+// S'il en manque, on ajoute les notes les plus fortes sous le seuil, à demi-mise (q = 1). nb = calls déjà sortis ce jour-là, pris(crypto) = trade déjà ouvert
+function sPasse(t, N, B, { dep, nb, pris, g }) {
+  const T = sonar(sChoix(N).map(n => ({ ...n, g: g(n) })), B, dep); let m = Math.floor(t % 864e5 / (CT.s.pas * 36e5)) + 1 - nb - T.length;
+  for (const n of [...N].sort((a, b) => Math.abs(b.d) - Math.abs(a.d))) { if (m <= 0) break; if (!n.d || pris(n.s) || T.some(r => r.s === n.s)) continue; const r = sonar([{ ...n, g: g(n), q: 1 }], B, dep); if (r.length) { T.push(...r); m--; } }
   return T;
 }
 // Avis permanent : la lecture du Sonar à n'importe quelle heure, sur les 50 cryptos. Toujours long ou short, même quand la note est faible. Ce n'est pas un call.
 const AV = { q: [.3, .45], max: 8, pas: 4 };
 function avisTous(N, B, F, A) { return N.map(n => { const b = B[n.s], i = sRang(b, n.t), k = b.k ??= calcul(b); return sTrade(n.s, n.t, i + 1 < b.t.length ? b.o[i + 1] : F[n.s] || b.c[i], k.a[i], n.d, mRaisons(A, n.y, n.d), 'a'); }); }
-if (typeof module !== 'undefined') { const C = require('./ct.js'); Object.assign(globalThis, { CT: C.CT, calcul: C.calcul }); module.exports = { MT, MG, MI, MF, mNoms, mPrep, mTraits, mLignes, mRang, mMed, mArbres, mNote, mRaisons, sNotes, sHeure, sChoix, sRang, sTrade, sonar, AV, avisTous }; }
+if (typeof module !== 'undefined') { const C = require('./ct.js'); Object.assign(globalThis, { CT: C.CT, calcul: C.calcul }); module.exports = { MT, MG, MI, MF, mNoms, mPrep, mTraits, mLignes, mRang, mMed, mArbres, mNote, mRaisons, sNotes, sHeure, sChoix, sRang, sTrade, sonar, sPasse, AV, avisTous }; }
