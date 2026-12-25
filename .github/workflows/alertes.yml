@@ -1,7 +1,7 @@
 name: Alertes
 on:
   schedule:
-    - cron: '11,41 * * * *'
+    - cron: '4,34 * * * *' # juste après les passages du Sonar (0 h, 8 h et 16 h UTC)
   workflow_dispatch:
   push:
     branches: [main]
