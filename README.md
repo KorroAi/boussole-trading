@@ -18,11 +18,15 @@ Les résultats affichés viennent d'un test sur les prix passés. Ils ne garanti
 
 ## Alertes
 
-Le robot `alertes/robot.js` vérifie le marché environ trois fois par heure et ouvre un ticket quand une des quatre règles donne un call. GitHub envoie alors un e-mail. Seuls les tickets ouverts par `github-actions` sont de vraies alertes.
+Le robot `alertes/robot.js` vérifie le marché deux fois par heure et ouvre un ticket quand une des quatre règles donne un call. GitHub envoie alors un e-mail. Seuls les tickets ouverts par `github-actions` sont de vraies alertes.
+
+## Historique réel
+
+`historique.json` contient tous les calls depuis le 25 décembre 2026 : entrée, TP, SL, heure où ils ont été notés, prix et raison de fermeture. Le robot l'écrit et l'app le lit. Un call noté n'est plus modifié, sauf pour le fermer. Une heure manquée est rattrapée au passage suivant (9 jours au plus). L'historique des commits garde les dates. C'est un compte fictif, les prix sont ceux de Binance.
 
 ## Moteur
 
-`alertes/ct.js` (Ressac, Dérive, Piège, liste du jour et taille des positions) et `alertes/ecl.js` (Éclair) contiennent les règles. L'app et le test utilisent le même code.
+`alertes/ct.js` (Ressac, Dérive, Piège, liste du jour et taille des positions) et `alertes/ecl.js` (Éclair) contiennent les règles, `alertes/journal.js` tient l'historique. L'app et le test utilisent le même code.
 
 ## Crédits
 

@@ -57,9 +57,9 @@ function pieges(B, L, from = 0, ok = () => true) {
   const H = 36e5, P = CT.p, V = new Map(), N = new Map(), X = {}, T = [];
   for (const s of L) { const b = B[s]; if (!b || b.c.length < 30) continue; const k = b.k ??= calcul(b), [, y] = veille(b.t, b.h, b.l), n = b.c.length, p = new Uint8Array(n); for (let i = 24; i < n; i++) { const t = b.t[i]; if (!ok(t, s)) continue; let v = V.get(t); if (!v) V.set(t, v = []); v.push((b.c[i] - b.c[i - 24]) / k.a[i]); if (b.c[i] > y[i] && b.c[i - 1] <= y[i] && [1, 2, 3].some(q => b.c[i - q] < y[i - q])) { p[i] = 1; N.set(t, (N.get(t) || 0) + 1); } } X[s] = { p, y }; }
   const med = t => { let v = V.get(t); if (Array.isArray(v)) { v.sort((x, y) => x - y); const n = v.length; V.set(t, v = (v[n - 1 >> 1] + v[n >> 1]) / 2); } return v; }, nb = t => { let n = 0; for (let q = 0; q < 6; q++) n += N.get(t - q * H) || 0; return n; };
-  for (const s in X) { const b = B[s], { a, rk } = b.k, { p, y } = X[s], { o, h, l, c, t } = b, n = c.length;
+  for (const s in X) { const d0 = typeof from === 'function' ? from(s) : from, b = B[s], { a, rk } = b.k, { p, y } = X[s], { o, h, l, c, t } = b, n = c.length;
     for (let i = 250; i < n; i++) {
-      if (!p[i] || t[i] < from || !(rk[i] > P.rk) || !(med(t[i]) < P.mk) || nb(t[i]) < P.n) continue;
+      if (!p[i] || t[i] < d0 || !(rk[i] > P.rk) || !(med(t[i]) < P.mk) || nb(t[i]) < P.n) continue;
       const e = i + 1 < n ? o[i + 1] : c[i], r = { k: 'p', s, t: t[i] + H, e, sl: e - P.sl * a[i], tp: e + P.tp * a[i], y: y[i], nb: nb(t[i]) }; let u = i + 1;
       for (; u < n; u++) { if (l[u] <= r.sl) { r.x = Math.min(o[u], r.sl); r.w = 'SL'; } else if (h[u] >= r.tp) { r.x = r.tp; r.w = 'TP'; } else if (u - i >= P.mx) { r.x = c[u]; r.w = '24 h'; } if (r.x) { r.t1 = t[u] + H; break; } }
       T.push(r); if (!r.x) break; i = Math.max(i, u - 1);
@@ -86,9 +86,10 @@ function vivantes(D, jours, n = 50) { const L = {}; for (const j of jours) L[j] 
 const court = r => r.k === 'd' || r.k === 'r', brut = r => court(r) ? 1 - r.x / r.e : r.x / r.e - 1, FR = { d: [CT.cost, CT.fin], p: [CT.p.cost, CT.p.fin], r: [CT.r.cost, CT.r.fin], e: [.0015, .0001] }, frais = r => 2 * FR[r.k][0] + (r.fi ?? FR[r.k][1] * (r.t1 - r.t) / 36e5 / 8), net = r => brut(r) - frais(r), risque = r => Math.abs(r.sl / r.e - 1);
 // Taille : perte fixée d'avance au SL, levier limité pour que la liquidation reste derrière le SL
 function taille(r, total, engage, lv) { const [d, e, L, p, w] = CT.lv[lv], q = risque(r), lx = Math.max(1, Math.min(L, Math.floor(1 / (q + .06)))), v = Math.min(total * { d, e, p, r: w }[r.k] / q, Math.max(0, total * CT.plein - engage) * lx); return v < total * .03 ? null : { v, lx, m: v / lx, perte: v * (q + frais({ ...r, t1: r.t + 24 * 36e5 })), gain: v * (Math.abs(r.tp / r.e - 1) - frais({ ...r, t1: r.t + 24 * 36e5 })) }; }
-async function listes(lire, contrats, now = Date.now()) { // lire(chemin) rend le JSON de Binance ; 11 jours de listes
-  const J = Math.floor(now / 864e5), C = new Set(contrats), q = (await lire('ticker/24hr?type=MINI')).filter(x => x.symbol.endsWith('USDT') && C.has(x.symbol.slice(0, -4))).sort((a, b) => b.quoteVolume - a.quoteVolume).slice(0, 110).map(x => x.symbol.slice(0, -4)), D = {}, n = q.length;
+async function listes(lire, contrats, now = Date.now(), figees = {}) { // figees : listes déjà notées dans l'historique, elles ne changent plus
+  // lire(chemin) rend le JSON de Binance ; 11 jours de listes
+  const J = Math.floor(now / 864e5), C = new Set(contrats), q0 = (await lire('ticker/24hr?type=MINI')).filter(x => x.symbol.endsWith('USDT') && C.has(x.symbol.slice(0, -4))).sort((a, b) => b.quoteVolume - a.quoteVolume).slice(0, 140).map(x => x.symbol.slice(0, -4)), q = [...new Set([...q0, ...Object.values(figees).flat()])].filter(s => C.has(s)), D = {}, n = q.length;
   await Promise.all([...Array(10)].map(async () => { let s; while (s = q.shift()) try { D[s] = (await lire(`klines?symbol=${encodeURIComponent(s + 'USDT')}&interval=1d&limit=42`)).map(x => [x[0] / 864e5, +x[7]]); } catch {} }));
-  if (Object.keys(D).length < n * .9 || n < 60) throw Error('liste incomplète'); return { j: J, L: vivantes(D, [...Array(11)].map((_, i) => J - 10 + i)) };
+  if (Object.keys(D).length < n * .9 || n < 60) throw Error('liste incomplète'); return { j: J, L: { ...vivantes(D, [...Array(11)].map((_, i) => J - 10 + i)), ...figees } };
 }
 if (typeof module !== 'undefined') module.exports = { CT, SIG, STU, pivots, veille, calcul, derive, pieges, ressac, baissier, mediane, vivantes, listes, court, FR, brut, frais, net, risque, taille };
