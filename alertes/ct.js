@@ -1,5 +1,5 @@
 // Moteur court terme : même code dans l'app, dans le test et dans le robot. Bougies de 1 h closes.
-const CT = { sl: 3, tp: 9, mx: 48, rk: .7, cost: .0008, fin: .00005, maxD: 8, maxE: 6, maxP: 14, plein: .9, min: 3, p: { rk: 1.3, mk: -2, n: 8, sl: 3, tp: 3, mx: 24, cost: .00125, fin: .0001 }, lv: { p: [.0025, .03, 1, .005], n: [.005, .05, 2, .01], f: [.0075, .08, 3, .015] } };
+const CT = { sl: 3, tp: 9, mx: 48, rk: .7, cost: .0008, fin: .00005, maxD: 8, maxE: 6, maxP: 14, maxR: 6, plein: .9, min: 3, p: { rk: 1.3, mk: -2, n: 8, sl: 3, tp: 3, mx: 24, cost: .00125, fin: .0001 }, r: { v: 5, sl: 5, tp: 5, mx: 48, cost: .001, fin: .00005 }, lv: { p: [.00125, .03, 1, .0075, .0075], n: [.0025, .05, 2, .015, .015], f: [.004, .08, 3, .0225, .0225] } };
 const lisse = (x, a) => { const o = new Float64Array(x.length); let p = x[0]; for (let i = 0; i < x.length; i++) o[i] = p = i ? p + a * (x[i] - p) : x[0]; return o; };
 const glisse = (x, n, m) => { const o = new Float64Array(x.length).fill(NaN), q = []; for (let i = 0; i < x.length; i++) { while (q.length && m * x[q.at(-1)] <= m * x[i]) q.pop(); q.push(i); if (q[0] <= i - n) q.shift(); if (i >= n - 1) o[i] = x[q[0]]; } return o; };
 // médiane glissante par liste triée
@@ -66,7 +66,29 @@ function pieges(B, L, from = 0, ok = () => true) {
     } }
   return { T, med, nb };
 }
-const brut = r => r.k === 'd' ? 1 - r.x / r.e : r.x / r.e - 1, frais = r => { const h = (r.t1 - r.t) / 36e5 / 8; return r.k === 'd' ? 2 * CT.cost + CT.fin * h : r.k === 'p' ? 2 * CT.p.cost + CT.p.fin * h : .003; }, net = r => brut(r) - frais(r), risque = r => Math.abs(r.sl / r.e - 1);
+// Tendance du bitcoin : vrai si son prix est sous sa moyenne de 50 jours (1 200 h)
+function baissier(b) { const M = new Map(), n = 1200; let s = 0; for (let i = 0; i < b.c.length; i++) { s += b.c[i]; if (i >= n) s -= b.c[i - n]; if (i >= n - 1) M.set(b.t[i], b.c[i] <= s / n); } return t => M.get(t) === true; }
+// Ressac : le bitcoin est en baisse, une crypto fait une grosse bougie de hausse avec un volume énorme, et rend plus de la moitié dans l'heure qui suit
+function ressac(s, b, bas, from = 0, ok = () => true) {
+  const { a, e200 } = b.k ??= calcul(b), { o, h, l, c, t, v } = b, n = c.length, T = [], H = 36e5, P = CT.r; let q = 0; const m = new Float64Array(n); for (let i = 0; i < n; i++) { q += v[i]; if (i >= 72) q -= v[i - 72]; m[i] = q / 72; }
+  for (let i = 250; i < n; i++) {
+    const j = i - 1, g = h[j] - l[j]; if (t[i] < from || !(v[j] > P.v * m[j]) || !(c[j] > o[j]) || !(g > 2 * a[i]) || !(c[i] < h[j] - g / 2) || c[i] < e200[i] || !bas(t[i]) || !ok(t[i], s)) continue;
+    const e = i + 1 < n ? o[i + 1] : c[i], r = { k: 'r', s, t: t[i] + H, e, sl: e + P.sl * a[i], tp: e - P.tp * a[i], vx: v[j] / m[j], up: h[j] / o[j] - 1 }; let u = i + 1;
+    for (; u < n; u++) { if (h[u] >= r.sl) { r.x = Math.max(o[u], r.sl); r.w = 'SL'; } else if (l[u] <= r.tp) { r.x = r.tp; r.w = 'TP'; } else if (u - i >= P.mx) { r.x = c[u]; r.w = '48 h'; } if (r.x) { r.t1 = t[u] + H; break; } }
+    T.push(r); if (!r.x) break; i = Math.max(i, u - 1);
+  }
+  return T;
+}
+// Variation médiane du marché sur 24 h, parmi les cryptos de la liste du moment
+function mediane(B, ok) { const V = new Map(); for (const s in B) { const { c, t } = B[s]; for (let i = 24; i < c.length; i++) if (ok(t[i], s)) { let v = V.get(t[i]); if (!v) V.set(t[i], v = []); v.push(c[i] / c[i - 24] - 1); } } return t => { let v = V.get(t); if (Array.isArray(v)) { v.sort((x, y) => x - y); const n = v.length; V.set(t, v = n >= 10 ? (v[n - 1 >> 1] + v[n >> 1]) / 2 : 0); } return v ?? 0; }; }
+// Liste vivante : les cryptos les plus échangées sur les 30 jours d'avant, recalculée chaque jour (UTC). D = {crypto: [[jour, volume]…]}
+function vivantes(D, jours, n = 50) { const L = {}; for (const j of jours) L[j] = Object.entries(D).map(([s, d]) => { const x = d.filter(q => q[0] < j && q[0] >= j - 30); return [s, x.length === 30 ? x.reduce((a, q) => a + q[1], 0) : 0]; }).filter(q => q[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, n).map(q => q[0]); return L; }
+const court = r => r.k === 'd' || r.k === 'r', brut = r => court(r) ? 1 - r.x / r.e : r.x / r.e - 1, FR = { d: [CT.cost, CT.fin], p: [CT.p.cost, CT.p.fin], r: [CT.r.cost, CT.r.fin], e: [.0015, .0001] }, frais = r => 2 * FR[r.k][0] + (r.fi ?? FR[r.k][1] * (r.t1 - r.t) / 36e5 / 8), net = r => brut(r) - frais(r), risque = r => Math.abs(r.sl / r.e - 1);
 // Taille : perte fixée d'avance au SL, levier limité pour que la liquidation reste derrière le SL
-function taille(r, total, engage, lv) { const [d, e, L, p] = CT.lv[lv], q = risque(r), lx = Math.max(1, Math.min(L, Math.floor(1 / (q + .06)))), v = Math.min(total * { d, e, p }[r.k] / q, Math.max(0, total * CT.plein - engage) * lx); return v < total * .03 ? null : { v, lx, m: v / lx, perte: v * (q + frais({ ...r, t1: r.t + 24 * 36e5 })), gain: v * (Math.abs(r.tp / r.e - 1) - frais({ ...r, t1: r.t + 24 * 36e5 })) }; }
-if (typeof module !== 'undefined') module.exports = { CT, SIG, STU, pivots, veille, calcul, derive, pieges, brut, frais, net, risque, taille };
+function taille(r, total, engage, lv) { const [d, e, L, p, w] = CT.lv[lv], q = risque(r), lx = Math.max(1, Math.min(L, Math.floor(1 / (q + .06)))), v = Math.min(total * { d, e, p, r: w }[r.k] / q, Math.max(0, total * CT.plein - engage) * lx); return v < total * .03 ? null : { v, lx, m: v / lx, perte: v * (q + frais({ ...r, t1: r.t + 24 * 36e5 })), gain: v * (Math.abs(r.tp / r.e - 1) - frais({ ...r, t1: r.t + 24 * 36e5 })) }; }
+async function listes(lire, contrats, now = Date.now()) { // lire(chemin) rend le JSON de Binance ; 11 jours de listes
+  const J = Math.floor(now / 864e5), C = new Set(contrats), q = (await lire('ticker/24hr?type=MINI')).filter(x => x.symbol.endsWith('USDT') && C.has(x.symbol.slice(0, -4))).sort((a, b) => b.quoteVolume - a.quoteVolume).slice(0, 110).map(x => x.symbol.slice(0, -4)), D = {}, n = q.length;
+  await Promise.all([...Array(10)].map(async () => { let s; while (s = q.shift()) try { D[s] = (await lire(`klines?symbol=${encodeURIComponent(s + 'USDT')}&interval=1d&limit=42`)).map(x => [x[0] / 864e5, +x[7]]); } catch {} }));
+  if (Object.keys(D).length < n * .9 || n < 60) throw Error('liste incomplète'); return { j: J, L: vivantes(D, [...Array(11)].map((_, i) => J - 10 + i)) };
+}
+if (typeof module !== 'undefined') module.exports = { CT, SIG, STU, pivots, veille, calcul, derive, pieges, ressac, baissier, mediane, vivantes, listes, court, FR, brut, frais, net, risque, taille };
