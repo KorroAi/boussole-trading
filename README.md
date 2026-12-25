@@ -7,7 +7,7 @@ Application web de trading crypto à court terme : des calls de 3 jours maximum 
 - **Piège** : achète une crypto agitée qui repasse au-dessus de son plus bas d'hier, quand le marché chute et que beaucoup de cryptos font pareil, sauf si le Sonar la voit baisser (24 h maximum).
 - **Éclair** : achète les grosses chutes pendant une panique du marché (48 h maximum).
 
-**Au moins trois calls par jour** : à chaque passage du Sonar (0 h, 8 h, 16 h UTC), s'il manque des calls pour en avoir un, deux puis trois dans la journée, l'app ajoute les notes les plus fortes sous le seuil, à demi-mise (`q: 1` dans l'historique). Dans le test 2026, ces calls ajoutés rapportent +0,5 % en moyenne, contre +1,9 % pour les autres.
+**Seulement les calls nets** : si aucune note ne dépasse le seuil, l'app ne donne aucun call, et certains jours n'en ont pas. Le 25 décembre 2026, une règle qui ajoutait des calls plus faibles pour en avoir trois par jour a été essayée puis retirée : presque le même gain dans le test 2026, mais 60 % de trades perdants en plus. Les deux calls sortis avec cette règle (MEME et INIT) restent dans l'historique, avec `q: 1`.
 
 Dérive, l'ancienne quatrième stratégie, a été retirée le 25 décembre 2026 : elle ne rapportait presque rien.
 
@@ -40,8 +40,8 @@ Trois derniers mois du test (24 septembre au 23 décembre 2026) :
 
 | | Prudent | Normal | Fort |
 | --- | --- | --- | --- |
-| Réglages choisis après coup, trois calls par jour au moins | +32 % | +72 % | +122 % |
-| À l'aveugle, sans les calls ajoutés | +15 % | +31 % | +48 % |
+| Réglages choisis après coup, sans jamais dormir | +28 % | +64 % | +106 % |
+| À l'aveugle, sans jamais dormir | +15 % | +31 % | +48 % |
 | À l'aveugle, trois passages par jour | +9 % | +19 % | +28 % |
 
 Ces trois mois sont exceptionnels : depuis 2021, près de neuf périodes de trois mois sur dix ont fait moins bien, et environ une sur huit a perdu.
@@ -54,7 +54,7 @@ Ces trois mois sont exceptionnels : depuis 2021, près de neuf périodes de troi
 - « Trois passages » veut dire 8 h, 13 h et 19 h à Paris, avec un compte Kraken. Une heure plus tard à chaque fois, il reste +5 %, +11 % et +17 %. Sur OKX, le gain est divisé par deux.
 - Avant impôt. Après 31,4 %, il reste environ +6 %, +13 % et +20 % par an.
 - Un SL n'est pas garanti : il peut s'exécuter bien plus loin quand le prix saute.
-- Les règles et les mises sont figées depuis le 25 décembre 2026. Le seul juge est maintenant `historique.json`, et il faut environ 3 000 calls, soit deux à trois ans, pour en être sûr.
+- Les règles et les mises sont figées depuis le 25 décembre 2026. Le seul juge est maintenant `historique.json`, et il faut environ 3 000 calls, soit environ trois ans, pour en être sûr.
 
 ## Mises
 
@@ -63,7 +63,7 @@ Part du capital perdue si un SL est touché (`alertes/ct.js`, objet `lv`) :
 | | Prudent | Normal | Fort |
 | --- | --- | --- | --- |
 | Sonar, vente | 0,25 % | 0,5 % | 0,75 % |
-| Sonar, achat ou call ajouté, et avis sans call | 0,125 % | 0,25 % | 0,375 % |
+| Sonar, achat, et avis sans call | 0,125 % | 0,25 % | 0,375 % |
 | Ressac | 0,375 % | 0,75 % | 1,125 % |
 | Piège | 0,75 % | 1,5 % | 2,25 % |
 | Éclair | 0,5 % | 1 % | 1,5 % |
@@ -92,7 +92,7 @@ Sans call, l'app donne quand même un avis long ou short sur les 50 cryptos : c'
 
 ## Historique réel
 
-`historique.json` contient tous les calls depuis le 25 décembre 2026 à 3 h UTC, à la mise en ligne de ces règles : entrée, TP, SL, heure où ils ont été notés, prix et raison de fermeture. Le robot l'écrit et l'app le lit. Le 25 décembre, avant le premier call, les mises ont été réduites et les trois calls par jour ajoutés. Un call noté n'est plus modifié, sauf pour le fermer. L'historique précédent, ouvert trois heures plus tôt, ne contenait aucun call. Une heure manquée est rattrapée au passage suivant (9 jours au plus). L'historique des commits garde les dates. C'est un compte fictif, les prix sont ceux de Binance.
+`historique.json` contient tous les calls depuis le 25 décembre 2026 à 3 h UTC, à la mise en ligne de ces règles : entrée, TP, SL, heure où ils ont été notés, prix et raison de fermeture. Le robot l'écrit et l'app le lit. Le 25 décembre, avant le premier call, les mises ont été réduites. Le même jour, après les deux premiers calls, l'app est passée aux calls nets seulement. Un call noté n'est plus modifié, sauf pour le fermer. L'historique précédent, ouvert trois heures plus tôt, ne contenait aucun call. Une heure manquée est rattrapée au passage suivant (9 jours au plus). L'historique des commits garde les dates. C'est un compte fictif, les prix sont ceux de Binance.
 
 ## Moteur
 

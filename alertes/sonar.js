@@ -65,10 +65,11 @@ function sonar(C, B, dep = () => 0) {
   }
   return T;
 }
-// Un passage du Sonar. Au moins trois calls par jour (UTC) : un au premier passage, deux au deuxième, trois au dernier, toutes stratégies comprises.
-// S'il en manque, on ajoute les notes les plus fortes sous le seuil, à demi-mise (q = 1). nb = calls déjà sortis ce jour-là, pris(crypto) = trade déjà ouvert
+// Un passage du Sonar : seulement les calls nets, au-dessus du seuil. Un jour peut donc n'en avoir aucun.
+// CT.s.mini = 1 remet l'ancienne règle, essayée le 25 décembre 2026 : trois calls par jour au moins, en ajoutant les notes les plus fortes sous le seuil, à demi-mise (q = 1). Presque le même gain, mais 60 % de trades perdants en plus.
+// nb = calls déjà sortis ce jour-là, pris(crypto) = trade déjà ouvert
 function sPasse(t, N, B, { dep, nb, pris, g }) {
-  const T = sonar(sChoix(N).map(n => ({ ...n, g: g(n) })), B, dep); let m = Math.floor(t % 864e5 / (CT.s.pas * 36e5)) + 1 - nb - T.length;
+  const T = sonar(sChoix(N).map(n => ({ ...n, g: g(n) })), B, dep); let m = CT.s.mini ? Math.floor(t % 864e5 / (CT.s.pas * 36e5)) + 1 - nb - T.length : 0;
   for (const n of [...N].sort((a, b) => Math.abs(b.d) - Math.abs(a.d))) { if (m <= 0) break; if (!n.d || pris(n.s) || T.some(r => r.s === n.s)) continue; const r = sonar([{ ...n, g: g(n), q: 1 }], B, dep); if (r.length) { T.push(...r); m--; } }
   return T;
 }

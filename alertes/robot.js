@@ -13,7 +13,7 @@ async function analyse(now = Date.now(), lire = binance, J = jneuf(), lu = (t, f
   T.push(...pieges(b, K, last - 230 * H, ok20, sAccord(notes)).T);
   const J1 = await jnote(J, b, F, { du, ok20, ok30, ok50, bas, med, notes, A: ARBRES, lire, now }); T.push(...J1.C.filter(c => c.k === 's').map(c => ({ ...c }))); for (const r of T) r.p = b[r.s]?.c.at(-1);
   const frais = r => now - r.t < (r.k === 's' ? CT.s.val : 2) * H, place = r => (r.p - r.e) / (r.tp - r.e) < .35 && (r.p - r.sl) * (r.tp - r.sl) > 0;
-  return { J: J1, marche: med(last), lues: K.length, avis: avisTous(notes(last + H), b, F, ARBRES), calls: T.filter(r => !r.x && frais(r) && place(r)).sort((x, y) => RG[x.k] - RG[y.k] || x.t - y.t || (x.k === 'e' ? x.d - y.d : x.k === 's' ? Math.abs(y.z) - Math.abs(x.z) : 0)) };
+  return { J: J1, marche: med(last), lues: K.length, avis: avisTous(notes(last + H), b, F, ARBRES), calls: T.filter(r => !r.x && !r.q && frais(r) && place(r)).sort((x, y) => RG[x.k] - RG[y.k] || x.t - y.t || (x.k === 'e' ? x.d - y.d : x.k === 's' ? Math.abs(y.z) - Math.abs(x.z) : 0)) };
 }
 const cle = r => `${r.k === 'e' ? '' : r.k + '-'}${r.s}-${r.t / H}`;
 function ticket(L, m, qui) {

@@ -1,10 +1,10 @@
 // Moteur court terme : même code dans l'app, dans le test et dans le robot. Bougies de 1 h closes.
 const CT = {
   plein: .9, maxE: 16, maxP: 14, maxR: 6, // marge engagée au plus, et trades ouverts au plus par stratégie
-  s: { pas: 8, n: 5, min: .45, sl: 4, tp: 12, mx: 72, max: 20, val: 8, veto: .1, cost: .001, fin: .00005 }, // Sonar : voir sonar.js
+  s: { pas: 8, n: 5, min: .45, sl: 4, tp: 12, mx: 72, mini: 0, max: 20, val: 8, veto: .1, cost: .001, fin: .00005 }, // Sonar : voir sonar.js
   p: { rk: 1.3, mk: -2, n: 8, sl: 3, tp: 3, mx: 24, cost: .00125, fin: .0001 },
   r: { v: 5, sl: 5, tp: 5, mx: 48, cost: .001, fin: .00005 },
-  // Mises, en part du capital perdue quand le SL est touché : s vente du Sonar, l achat du Sonar, call ajouté pour en avoir trois par jour (q), et avis, r Ressac, p Piège, e Éclair. L = levier maximum.
+  // Mises, en part du capital perdue quand le SL est touché : s vente du Sonar, l achat du Sonar, call faible ajouté avant le 25 décembre 2026 à midi (q), et avis, r Ressac, p Piège, e Éclair. L = levier maximum.
   // max = perte si tous les SL sautent ensemble, pos = taille d'une position. Réduites le 25 décembre 2026, après sept contrôles indépendants : ce qui n'est pas prouvé seul a une demi-mise.
   lv: Object.fromEntries([['p', 1, .5], ['n', 2, 1], ['f', 3, 1.5]].map(([k, L, x]) => [k, { L, s: .005 * x, l: .0025 * x, r: .0075 * x, p: .015 * x, e: .01 * x, max: .15 * x, pos: .5 * x }]))
 };
