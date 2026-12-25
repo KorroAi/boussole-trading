@@ -56,6 +56,21 @@ Ces trois mois sont exceptionnels : depuis 2021, près de neuf périodes de troi
 - Un SL n'est pas garanti : il peut s'exécuter bien plus loin quand le prix saute.
 - Les règles et les mises sont figées depuis le 25 décembre 2026. Le seul juge est maintenant `historique.json`, et il faut environ 3 000 calls, soit environ trois ans, pour en être sûr.
 
+## Poche Extrême
+
+Un deuxième compte, séparé du premier, avec des mises 8 fois plus grosses qu'en Normal et un levier ×2 au maximum (`CT.lv.x`). Il est fait pour une petite somme qu'on accepte de perdre en entier. Mêmes calls, même historique.
+
+Test à l'aveugle, trois passages par jour, frais compris, avant impôt, départs entre juillet 2021 et décembre 2025 :
+
+| Sur un an | Gain médian | Double à un moment | Perd la moitié à un moment |
+| --- | --- | --- | --- |
+| La stratégie marche comme dans le test | +120 % | 72 % | 3 % |
+| Une heure plus tard à chaque passage | +51 % | 49 % | 10 % |
+| Avantage réduit de moitié | −30 % | 20 % | 42 % |
+| Aucun avantage | −77 % | 3 % | 92 % |
+
+Compte médian parmi dix, ouvert le 1er janvier : +127 % en 2022, +101 % en 2023, +257 % en 2024, +109 % en 2025, +29 % en 2026 (au 23 décembre, après une chute de 44 %). Avec des erreurs courantes, il reste +30 % par an. En 2026, plus d'un départ sur deux perdait encore après 3 mois. Avec les réglages d'aujourd'hui et sans jamais dormir, le test est tombé de 80 % en mai 2022.
+
 ## Mises
 
 Part du capital perdue si un SL est touché (`alertes/ct.js`, objet `lv`) :

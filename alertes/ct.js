@@ -8,6 +8,8 @@ const CT = {
   // max = perte si tous les SL sautent ensemble, pos = taille d'une position. Réduites le 25 décembre 2026, après sept contrôles indépendants : ce qui n'est pas prouvé seul a une demi-mise.
   lv: Object.fromEntries([['p', 1, .5], ['n', 2, 1], ['f', 3, 1.5]].map(([k, L, x]) => [k, { L, s: .005 * x, l: .0025 * x, r: .0075 * x, p: .015 * x, e: .01 * x, max: .15 * x, pos: .5 * x }]))
 };
+// Poche Extrême : un compte à part, avec les mises du mode Normal multipliées par 8. a = simple avis, gardé à la petite mise du Normal. Tout peut être perdu.
+CT.lv.x = { L: 2, s: .04, l: .02, r: .06, p: .12, e: .08, a: .0025, max: .9, pos: 4 };
 const lisse = (x, a) => { const o = new Float64Array(x.length); let p = x[0]; for (let i = 0; i < x.length; i++) o[i] = p = i ? p + a * (x[i] - p) : x[0]; return o; };
 const glisse = (x, n, m) => { const o = new Float64Array(x.length).fill(NaN), q = []; for (let i = 0; i < x.length; i++) { while (q.length && m * x[q.at(-1)] <= m * x[i]) q.pop(); q.push(i); if (q[0] <= i - n) q.shift(); if (i >= n - 1) o[i] = x[q[0]]; } return o; };
 // médiane glissante par liste triée
