@@ -25,7 +25,7 @@ Les résultats affichés viennent d'un test sur les prix passés. Ils ne garanti
 - Modèles en service : appris sur les prix de 2019 au 20 décembre 2026.
 - Test affiché dans l'app : modèles réentraînés tous les 6 mois, sur le passé seulement, avec 6 jours d'écart. Ils n'ont jamais vu la période où ils sont jugés.
 - Résultat net moyen par trade dans ce test : 2021 (second semestre) +1,6 %, 2022 +1,0 %, 2023 +0,3 %, 2024 +1,4 %, 2025 +1,2 %, 2026 +1,1 %.
-- Limites : le seuil, le TP, le SL, la durée et la mise ont été choisis en voyant toutes ces années. Le financement de décembre 2026 n'était pas encore publié, il est compté à zéro. Pour rester comparable au test, les modèles doivent être réentraînés environ tous les 6 mois.
+- Limites : le seuil, le TP, le SL, la durée et la mise ont été choisis en voyant toutes ces années. Le financement de décembre 2026 n'était pas encore publié, il est compté à zéro. Un modèle figé fin 2023 gagne encore sur chaque semestre, mais trois fois moins en 2026 : il faut le réentraîner environ tous les 6 mois (voir `entrainement/LISEZMOI.md`).
 
 ## Alertes
 
