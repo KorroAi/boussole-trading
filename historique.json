@@ -1,7 +1,7 @@
 {
  "debut": 1798167600000,
- "h": 1798300800000,
- "maj": 1798301719245,
+ "h": 1798347600000,
+ "maj": 1798349378335,
  "trous": [],
  "C": [
   {
@@ -455,6 +455,32 @@
    ],
    "mx": 72,
    "n": 1798301719245
+  },
+  {
+   "k": "a",
+   "s": "ARB",
+   "t": 1798329600000,
+   "e": 0.1055,
+   "sd": -1,
+   "sl": 0.10940173,
+   "tp": 0.093794814,
+   "z": 0.724,
+   "g": [
+    [
+     "btc",
+     -0.121
+    ],
+    [
+     "marche",
+     -0.0306
+    ],
+    [
+     "elan",
+     -0.0177
+    ]
+   ],
+   "mx": 72,
+   "n": 1798349378335
   }
  ],
  "L": {
@@ -560,6 +586,58 @@
    "FF",
    "MARSCOIN",
    "MEME",
+   "DOT"
+  ],
+  "20814": [
+   "BTC",
+   "ETH",
+   "SOL",
+   "ZEC",
+   "XRP",
+   "BNB",
+   "NEAR",
+   "HYPE",
+   "PEPE",
+   "DOGE",
+   "STRK",
+   "ENA",
+   "TRX",
+   "UNI",
+   "SUI",
+   "LTC",
+   "ADA",
+   "EDEN",
+   "LINK",
+   "TAO",
+   "WLD",
+   "WLFI",
+   "TRUMP",
+   "INIT",
+   "ALGO",
+   "PUMP",
+   "AVAX",
+   "AAVE",
+   "XLM",
+   "ONDO",
+   "HBAR",
+   "FET",
+   "MMT",
+   "PORTAL",
+   "INJ",
+   "BCH",
+   "XPL",
+   "ARB",
+   "GRAM",
+   "ASTER",
+   "AT",
+   "QNT",
+   "FIL",
+   "HOME",
+   "CKB",
+   "ZRO",
+   "FF",
+   "MEME",
+   "MARSCOIN",
    "DOT"
   ]
  }
